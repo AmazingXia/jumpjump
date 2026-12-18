@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跳一跳</title>
+  <link rel="stylesheet" href="/src/view/view.css">
+</head>
+<body>
+  <canvas id="board"></canvas>
+  <p class="score" id="score" hidden>0</p>
+  <p class="meta" id="meta" hidden>连击 1 · 种子 7</p>
+  <div class="tools">
+    <button id="mode" type="button">gork 自动</button>
+    <button id="speed" type="button">1x</button>
+    <button id="restart" type="button">重开</button>
+  </div>
+  <p class="hint" id="hint">gork 正在蓄力</p>
+  <div class="mask" id="mask" hidden>
+    <p id="mask-title">本局结束</p>
+    <p id="mask-score">0 分</p>
+    <button id="again" type="button">再来一局</button>
+  </div>
+  <script type="module" src="/src/view/main.js"></script>
+</body>
+</html>

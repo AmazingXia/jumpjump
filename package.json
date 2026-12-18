@@ -1,0 +1,14 @@
+{
+  "name": "tiaoyitiao",
+  "private": true,
+  "type": "module",
+  "description": "跳一跳策略竞赛：本地引擎 + 可插拔策略",
+  "scripts": {
+    "start": "node src/main.js",
+    "contest": "node src/main.js",
+    "view": "node src/view/server.js"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}
