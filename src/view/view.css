@@ -1,3 +1,5 @@
+/* 设计稿 414×736，坐标对齐官方 pages2d/start.js、gg.js */
+
 @font-face {
   font-family: "JumpNum";
   src: url("/res/num.ttf") format("truetype");
@@ -11,8 +13,8 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: rgb(188, 190, 199);
-  font-family: "PingFang SC", "Helvetica Neue", sans-serif;
-  color: rgba(255, 255, 255, 0.9);
+  font-family: "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  color: #fff;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
@@ -40,7 +42,8 @@ canvas#board {
 
 .score[hidden],
 .screen[hidden],
-.meta[hidden] {
+.meta[hidden],
+.hint[hidden] {
   display: none !important;
 }
 
@@ -64,96 +67,308 @@ canvas#board {
   height: min(100vh, calc(100vw * 736 / 414));
   max-width: 414px;
   max-height: 736px;
+  overflow: hidden;
+  container-type: size;
+  /* 1cqi ≈ 设计稿 1px（宽 414） */
 }
 
-.title {
-  position: absolute;
-  left: 50%;
-  top: calc(168 / 736 * 100%);
-  width: calc(207 / 414 * 100%);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.play,
-.replay {
-  position: absolute;
-  left: 50%;
+.stage button {
   border: 0;
   padding: 0;
   background: transparent;
   cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.stage img {
+  display: block;
+  max-width: none;
+}
+
+/* —— 开局页 —— */
+/* title: [204, 168, 207, 52] */
+.title {
+  position: absolute;
+  left: calc(204 / 414 * 100%);
+  top: calc(168 / 736 * 100%);
+  width: calc(207 / 414 * 100%);
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* play: [207, 505, 212, 84] */
+.play {
+  position: absolute;
+  left: calc(207 / 414 * 100%);
+  top: calc(505 / 736 * 100%);
+  width: calc(212 / 414 * 100%);
   transform: translate(-50%, -50%);
 }
 
-.play {
-  top: calc(505 / 736 * 100%);
-  width: calc(212 / 414 * 100%);
-}
-
-.play img,
-.replay img {
-  display: block;
+.play img {
   width: 100%;
   height: auto;
 }
 
-.over-label {
+/* 多人游戏: 文案 [163, 571] + 箭头 [247, 571] */
+.relay {
+  position: absolute;
+  left: calc(207 / 414 * 100%);
+  top: calc(571 / 736 * 100%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 1.93cqi;
+  font-size: 4.11cqi;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.relay img {
+  width: 1.59cqi;
+  height: 2.42cqi;
+}
+
+.start-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(617 / 736 * 100%);
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* 图标中心 y=671，文案中心 y=711.5（相对 dock 顶 617） */
+.dock-item {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(74 / 414 * 100%);
+  transform: translateX(-50%);
+  background: transparent;
+}
+
+.dock-item img {
   position: absolute;
   left: 50%;
+  top: calc((671 - 617) / (736 - 617) * 100%);
+  width: 100%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.dock-item span {
+  position: absolute;
+  left: 50%;
+  top: calc((711.5 - 617) / (736 - 617) * 100%);
+  transform: translate(-50%, -50%);
+  font-size: 2.9cqi;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+#rank { left: calc(111.5 / 414 * 100%); }
+#msg { left: calc(207.5 / 414 * 100%); }
+#skin { left: calc(303.5 / 414 * 100%); }
+
+/* —— 结算页 —— */
+.over-score-block {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.over-label {
+  position: absolute;
+  left: calc(207 / 414 * 100%);
   top: calc(84 / 736 * 100%);
   margin: 0;
   transform: translate(-50%, -50%);
-  font-size: 14px;
+  font-size: 3.38cqi;
   color: #fff;
 }
 
+/* 本次得分两侧短横，对齐 gg.js g() */
+.dash {
+  position: absolute;
+  width: calc(9 / 414 * 100%);
+  height: calc(3 / 736 * 100%);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dash-l1 { left: calc(162 / 414 * 100%); top: calc(78 / 736 * 100%); }
+.dash-l2 { left: calc(162 / 414 * 100%); top: calc(84 / 736 * 100%); }
+.dash-r1 { left: calc(241 / 414 * 100%); top: calc(78 / 736 * 100%); }
+.dash-r2 { left: calc(241 / 414 * 100%); top: calc(84 / 736 * 100%); }
+
 .over-score {
   position: absolute;
-  left: 50%;
+  left: calc(212 / 414 * 100%);
   top: calc(150 / 736 * 100%);
   margin: 0;
   transform: translate(-50%, -50%);
   font-family: "JumpNum", "Avenir Next", sans-serif;
-  font-size: 88px;
+  font-size: 21.26cqi;
   font-weight: 700;
   color: #fff;
   line-height: 1;
 }
 
-.over-best {
+/* pure_share: [207, 218, 18, 24] */
+.share {
   position: absolute;
-  left: 50%;
-  bottom: calc(30 / 736 * 100%);
-  margin: 0;
-  transform: translateX(-50%);
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
+  left: calc(207 / 414 * 100%);
+  top: calc(218 / 736 * 100%);
+  width: calc(18 / 414 * 100%);
+  height: auto;
+  transform: translate(-50%, -50%);
 }
 
+/* 排行卡片: bl3 [207, 393, 354, 192]，圆角 4 */
+.rank-panel {
+  position: absolute;
+  left: calc(207 / 414 * 100%);
+  top: calc(393 / 736 * 100%);
+  width: calc(354 / 414 * 100%);
+  height: calc(192 / 736 * 100%);
+  transform: translate(-50%, -50%);
+  border-radius: 0.97cqi;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rank-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rank-body {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* tip [205,355] / refresh [205,390]；面板左上 (30,297) 宽354 高192 */
+.rank-tip {
+  position: absolute;
+  left: calc((205 - 30) / 354 * 100%);
+  top: calc((355 - 297) / 192 * 100%);
+  width: calc(254 / 354 * 100%);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.rank-refresh {
+  position: absolute;
+  left: calc((205 - 30) / 354 * 100%);
+  top: calc((390 - 297) / 192 * 100%);
+  width: calc(45 / 354 * 100%);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.rank-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(39 / 192 * 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3.87cqi;
+  font-size: 2.9cqi;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rank-note {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rank-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+}
+
+.rank-more img {
+  width: 1.59cqi;
+  height: 2.42cqi;
+}
+
+/* home: [76, 607, 74, 74] */
+.home {
+  position: absolute;
+  left: calc(76 / 414 * 100%);
+  top: calc(607 / 736 * 100%);
+  width: calc(74 / 414 * 100%);
+  transform: translate(-50%, -50%);
+}
+
+.home img {
+  width: 100%;
+  height: auto;
+}
+
+/* replay: [256, 607, 212, 84] —— 偏右，非居中 */
 .replay {
+  position: absolute;
+  left: calc(256 / 414 * 100%);
   top: calc(607 / 736 * 100%);
   width: calc(212 / 414 * 100%);
+  transform: translate(-50%, -50%);
 }
 
+.replay img {
+  width: 100%;
+  height: auto;
+}
+
+/* 历史最高分: [207, 706] */
+.over-best {
+  position: absolute;
+  left: calc(207 / 414 * 100%);
+  top: calc(706 / 736 * 100%);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: 3.38cqi;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* 调试条：不进官方布局，压低存在感 */
 .tools {
   position: fixed;
-  right: 12px;
-  bottom: 12px;
+  right: 8px;
+  bottom: 8px;
   display: flex;
-  gap: 6px;
+  gap: 4px;
   z-index: 6;
-  opacity: 0.55;
+  opacity: 0.28;
+  transition: opacity 0.2s;
+}
+
+.tools:hover,
+.tools:focus-within {
+  opacity: 0.85;
 }
 
 .tools button {
   border: 0;
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   background: rgba(255, 255, 255, 0.55);
   color: rgba(37, 37, 37, 0.8);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 

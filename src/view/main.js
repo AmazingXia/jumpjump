@@ -70,8 +70,18 @@ function bind() {
     view.started = true
     startNode.hidden = true
     scoreNode.hidden = false
-    hintNode.textContent = view.auto ? `${name} 准备下一跳` : '按住画面蓄力，松开起跳'
+    hintNode.hidden = true
   })
+  document.querySelector('#home').addEventListener('click', () => {
+    restart(view.seed, { keepStart: true })
+  })
+  document.querySelector('#again').addEventListener('click', () => restart(view.seed + 1))
+  document.querySelector('#restart').addEventListener('click', () => restart(view.seed + 1))
+  for (const id of ['relay', 'rank', 'msg', 'skin']) {
+    document.querySelector(`#${id}`)?.addEventListener('click', (event) => {
+      event.preventDefault()
+    })
+  }
   modeNode.addEventListener('click', () => {
     view.auto = !view.auto
     modeNode.textContent = view.auto ? `${name} 自动` : '手动按住'
@@ -81,8 +91,6 @@ function bind() {
     view.speed = view.speed === 1 ? 2 : 1
     speedNode.textContent = `${view.speed}x`
   })
-  document.querySelector('#restart').addEventListener('click', () => restart(view.seed + 1))
-  document.querySelector('#again').addEventListener('click', () => restart(view.seed + 1))
   canvas.addEventListener('pointerdown', (event) => {
     if (!view.started || view.auto || view.phase !== 'idle' || view.match.dead) return
     canvas.setPointerCapture(event.pointerId)
@@ -219,12 +227,15 @@ function placeBottle(state) {
 function paintHud() {
   const state = view.match.observe()
   metaNode.textContent = `连击 ${state.combo} · 种子 ${view.seed} · 第 ${state.jump + 1} 跳`
-  if (!view.started) hintNode.textContent = '点击开始'
-  else if (view.match.dead) hintNode.textContent = ''
-  else if (!view.auto && view.phase === 'idle') hintNode.textContent = '按住画面蓄力，松开起跳'
-  else if (view.phase === 'charge') hintNode.textContent = view.auto ? `${name} 蓄力 ${view.charge.toFixed(2)}s` : `蓄力 ${view.charge.toFixed(2)}s`
-  else if (view.phase === 'fly') hintNode.textContent = '起跳'
-  else hintNode.textContent = `${name} 准备下一跳`
+  // 官方无底部 hint；调试文案默认隐藏，仅手动模式露出
+  if (!view.started || view.match.dead || view.auto) {
+    hintNode.hidden = true
+    return
+  }
+  hintNode.hidden = false
+  if (view.phase === 'idle') hintNode.textContent = '按住画面蓄力，松开起跳'
+  else if (view.phase === 'charge') hintNode.textContent = `蓄力 ${view.charge.toFixed(2)}s`
+  else hintNode.hidden = true
 }
 
 /**

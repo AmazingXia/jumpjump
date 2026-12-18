@@ -168,7 +168,8 @@ export function createRenderer(canvas, hud = {}) {
    */
   function paintScore(score, visible) {
     if (!hud.scoreEl) return
-    hud.scoreEl.hidden = !visible
+    const maskOpen = !document.querySelector('#mask')?.hidden
+    hud.scoreEl.hidden = !visible || maskOpen
     hud.scoreEl.textContent = String(score)
     const width = canvas.clientWidth
     const height = canvas.clientHeight

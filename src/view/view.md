@@ -22,6 +22,6 @@ flowchart TD
 - `block3d.js`：按 `order` 还原条纹/圆柱/贴图台，以及 `shadow` / `desk_shadow` / `cylinder_shadow`
 - `bottle3d.js`：`head.png` / `middle.png` / `bottom.png`，蓄力压扁
 - `render.js`：正交相机 `(-17,30,26)` 看向 `(13,0,-4)` 后只平移；环境光 0.8 + 平行光 0.28
-- HUD：开局 `title.png` + `play.png`，结算「本次得分」+ `replay.png`，分数用 `num.ttf`
+- HUD：开局对齐 `pages2d/start.js`（`title`/`play`/多人游戏/底栏排行·消息·皮肤）；结算对齐 `pages2d/gg.js`（本次得分短横、分数、`pure_share`、`bl3` 排行卡、`new_home`+`replay`、历史最高分）；分数用 `num.ttf`
 
 `server.js` 把工程根目录挂到 http://127.0.0.1:4173/ 。
