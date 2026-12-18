@@ -2,25 +2,50 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>跳一跳</title>
   <link rel="stylesheet" href="/src/view/view.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js"
+    }
+  }
+  </script>
 </head>
 <body>
   <canvas id="board"></canvas>
+
   <p class="score" id="score" hidden>0</p>
-  <p class="meta" id="meta" hidden>连击 1 · 种子 7</p>
+
+  <div class="screen start" id="start">
+    <div class="stage">
+      <img class="title" src="/res/title.png" alt="跳一跳">
+      <button class="play" id="play" type="button" aria-label="开始游戏">
+        <img src="/res/play.png" alt="开始游戏">
+      </button>
+    </div>
+  </div>
+
+  <div class="screen over" id="mask" hidden>
+    <div class="stage">
+      <p class="over-label">本次得分</p>
+      <p class="over-score" id="mask-score">0</p>
+      <p class="over-best" id="mask-best">历史最高分：0</p>
+      <button class="replay" id="again" type="button" aria-label="再玩一局">
+        <img src="/res/replay.png" alt="再玩一局">
+      </button>
+    </div>
+  </div>
+
   <div class="tools">
     <button id="mode" type="button">gork 自动</button>
     <button id="speed" type="button">1x</button>
     <button id="restart" type="button">重开</button>
   </div>
-  <p class="hint" id="hint">gork 正在蓄力</p>
-  <div class="mask" id="mask" hidden>
-    <p id="mask-title">本局结束</p>
-    <p id="mask-score">0 分</p>
-    <button id="again" type="button">再来一局</button>
-  </div>
+  <p class="hint" id="hint">点击开始</p>
+  <p class="meta" id="meta" hidden></p>
+
   <script type="module" src="/src/view/main.js"></script>
 </body>
 </html>

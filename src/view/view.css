@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "JumpNum";
+  src: url("/res/num.ttf") format("truetype");
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -5,33 +11,149 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: rgb(188, 190, 199);
-  font-family: "Avenir Next", "PingFang SC", sans-serif;
-  color: rgba(37, 37, 37, 0.8);
+  font-family: "PingFang SC", "Helvetica Neue", sans-serif;
+  color: rgba(255, 255, 255, 0.9);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
-canvas {
+canvas#board {
   display: block;
   width: 100vw;
   height: 100vh;
   touch-action: none;
 }
 
-.tools {
+.score {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  display: flex;
-  gap: 8px;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-family: "JumpNum", "Avenir Next", sans-serif;
+  font-size: 50px;
+  font-weight: 700;
+  color: rgba(37, 37, 37, 0.8);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
 }
 
-button {
+.score[hidden],
+.screen[hidden],
+.meta[hidden] {
+  display: none !important;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.screen.over {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 414 / 736));
+  height: min(100vh, calc(100vw * 736 / 414));
+  max-width: 414px;
+  max-height: 736px;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  top: calc(168 / 736 * 100%);
+  width: calc(207 / 414 * 100%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.play,
+.replay {
+  position: absolute;
+  left: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.play {
+  top: calc(505 / 736 * 100%);
+  width: calc(212 / 414 * 100%);
+}
+
+.play img,
+.replay img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.over-label {
+  position: absolute;
+  left: 50%;
+  top: calc(84 / 736 * 100%);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  color: #fff;
+}
+
+.over-score {
+  position: absolute;
+  left: 50%;
+  top: calc(150 / 736 * 100%);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: "JumpNum", "Avenir Next", sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.over-best {
+  position: absolute;
+  left: 50%;
+  bottom: calc(30 / 736 * 100%);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.replay {
+  top: calc(607 / 736 * 100%);
+  width: calc(212 / 414 * 100%);
+}
+
+.tools {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 6;
+  opacity: 0.55;
+}
+
+.tools button {
   border: 0;
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   background: rgba(255, 255, 255, 0.55);
   color: rgba(37, 37, 37, 0.8);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -43,30 +165,18 @@ button {
   margin: 0;
   text-align: center;
   font-size: 13px;
-  opacity: 0.45;
+  color: rgba(37, 37, 37, 0.45);
   pointer-events: none;
+  z-index: 4;
 }
 
-.mask {
+.meta {
   position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(215, 219, 230, 0.82);
-  gap: 8px;
-}
-
-.mask[hidden] { display: none; }
-
-#mask-title {
+  left: 12px;
+  bottom: 12px;
   margin: 0;
-  font-size: 28px;
-}
-
-#mask-score {
-  margin: 0 0 12px;
-  font-size: 48px;
-  font-weight: 700;
+  font-size: 11px;
+  color: rgba(37, 37, 37, 0.35);
+  z-index: 4;
+  pointer-events: none;
 }

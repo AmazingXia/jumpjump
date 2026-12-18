@@ -10,14 +10,19 @@ const metaNode = document.querySelector('#meta')
 const hintNode = document.querySelector('#hint')
 const modeNode = document.querySelector('#mode')
 const speedNode = document.querySelector('#speed')
+const startNode = document.querySelector('#start')
 const maskNode = document.querySelector('#mask')
 const maskScoreNode = document.querySelector('#mask-score')
-const renderer = createRenderer(canvas)
+const maskBestNode = document.querySelector('#mask-best')
+const renderer = createRenderer(canvas, { scoreEl: scoreNode })
+
+const BEST_KEY = 'tiaoyitiao.bestScore'
 
 const view = {
   seed: 7,
   auto: true,
   speed: 1,
+  started: false,
   phase: 'idle',
   match: new Match(7),
   blocks: [],
@@ -33,13 +38,14 @@ const view = {
 }
 
 bind()
-restart(7)
+restart(7, { keepStart: true })
 requestAnimationFrame(frame)
 
 /**
  * @param {number} seed
+ * @param {{ keepStart?: boolean }} [opts]
  */
-function restart(seed) {
+function restart(seed, opts = {}) {
   view.seed = seed
   view.match = new Match(seed)
   view.blocks = []
@@ -47,11 +53,25 @@ function restart(seed) {
   view.popup = null
   view.charge = 0
   maskNode.hidden = true
+  if (!opts.keepStart) {
+    view.started = true
+    startNode.hidden = true
+  } else {
+    view.started = false
+    startNode.hidden = false
+    scoreNode.hidden = true
+  }
   syncBlocks(view.match.observe())
   placeBottle(view.match.observe())
 }
 
 function bind() {
+  document.querySelector('#play').addEventListener('click', () => {
+    view.started = true
+    startNode.hidden = true
+    scoreNode.hidden = false
+    hintNode.textContent = view.auto ? `${name} 准备下一跳` : '按住画面蓄力，松开起跳'
+  })
   modeNode.addEventListener('click', () => {
     view.auto = !view.auto
     modeNode.textContent = view.auto ? `${name} 自动` : '手动按住'
@@ -64,13 +84,13 @@ function bind() {
   document.querySelector('#restart').addEventListener('click', () => restart(view.seed + 1))
   document.querySelector('#again').addEventListener('click', () => restart(view.seed + 1))
   canvas.addEventListener('pointerdown', (event) => {
-    if (view.auto || view.phase !== 'idle' || view.match.dead) return
+    if (!view.started || view.auto || view.phase !== 'idle' || view.match.dead) return
     canvas.setPointerCapture(event.pointerId)
     view.charge = 0
     view.phase = 'charge'
   })
   canvas.addEventListener('pointerup', () => {
-    if (view.auto || view.phase !== 'charge') return
+    if (!view.started || view.auto || view.phase !== 'charge') return
     launch(Math.max(0.05, view.charge))
   })
 }
@@ -97,7 +117,7 @@ function tick(dt) {
     view.popup.y += dt * 1.4
     if (view.popup.life <= 0) view.popup = null
   }
-  if (view.match.dead) return
+  if (!view.started || view.match.dead) return
   if (view.phase === 'idle' && view.auto) {
     const state = view.match.observe()
     view.chargeTarget = decide(state).duration
@@ -111,7 +131,7 @@ function tick(dt) {
     view.bottle.squash = 1 - progress * 0.42
     view.bottle.x = state.bottle.x
     view.bottle.z = state.bottle.z
-    view.bottle.y = REST_Y
+    view.bottle.y = REST_Y - progress * 0.55
     if (view.auto && view.charge >= view.chargeTarget) launch(view.chargeTarget)
   }
   if (view.phase === 'fly') {
@@ -161,8 +181,11 @@ function land() {
   }
   if (result.dead) {
     view.phase = 'dead'
-    maskScoreNode.textContent = `${result.score} 分`
+    const best = saveBest(result.score)
+    maskScoreNode.textContent = String(result.score)
+    maskBestNode.textContent = `历史最高分：${best}`
     maskNode.hidden = false
+    scoreNode.hidden = true
     return
   }
   view.settle = 0
@@ -195,11 +218,21 @@ function placeBottle(state) {
 
 function paintHud() {
   const state = view.match.observe()
-  scoreNode.textContent = String(state.score)
   metaNode.textContent = `连击 ${state.combo} · 种子 ${view.seed} · 第 ${state.jump + 1} 跳`
-  if (view.match.dead) hintNode.textContent = '掉下去了'
+  if (!view.started) hintNode.textContent = '点击开始'
+  else if (view.match.dead) hintNode.textContent = ''
   else if (!view.auto && view.phase === 'idle') hintNode.textContent = '按住画面蓄力，松开起跳'
   else if (view.phase === 'charge') hintNode.textContent = view.auto ? `${name} 蓄力 ${view.charge.toFixed(2)}s` : `蓄力 ${view.charge.toFixed(2)}s`
   else if (view.phase === 'fly') hintNode.textContent = '起跳'
   else hintNode.textContent = `${name} 准备下一跳`
+}
+
+/**
+ * @param {number} score
+ */
+function saveBest(score) {
+  const prev = Number(localStorage.getItem(BEST_KEY) || 0)
+  const best = Math.max(prev, score)
+  localStorage.setItem(BEST_KEY, String(best))
+  return best
 }

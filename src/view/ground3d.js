@@ -1,4 +1,4 @@
-import * as THREE from '/node_modules/three/build/three.module.js'
+import * as THREE from 'three'
 
 /** 原作 ground.js 七组渐变。 */
 export const GROUND_COLORS = [
@@ -17,38 +17,44 @@ export const GROUND_COLORS = [
  * @param {number} aspect
  */
 export function createGround(frustumSize, aspect) {
-  const uniforms = {
-    topColor: { value: new THREE.Color('rgb(215, 219, 230)') },
-    bottomColor: { value: new THREE.Color('rgb(188, 190, 199)') }
-  }
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 topColor;
-      uniform vec3 bottomColor;
-      varying vec2 vUv;
-      void main() {
-        float h = vUv.y;
-        gl_FragColor = vec4(mix(bottomColor, topColor, clamp(h, 0.0, 1.0)), 1.0);
-      }
-    `,
-    depthWrite: false
+  const canvas = document.createElement('canvas')
+  canvas.width = 2
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.minFilter = THREE.LinearFilter
+  texture.magFilter = THREE.LinearFilter
+
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+    toneMapped: false
   })
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(frustumSize * aspect, frustumSize),
+    new THREE.PlaneGeometry(frustumSize * aspect * 1.2, frustumSize * 1.2),
     material
   )
   const root = new THREE.Object3D()
   root.add(mesh)
   root.position.z = -84
+  root.renderOrder = -10
   let current = 0
+  paint(GROUND_COLORS[0])
+
+  /**
+   * @param {{ top: number[], bottom: number[] }} pair
+   */
+  function paint(pair) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height)
+    gradient.addColorStop(0, rgb(pair.top))
+    gradient.addColorStop(1, rgb(pair.bottom))
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    texture.needsUpdate = true
+  }
 
   /**
    * @param {number} succeed
@@ -57,10 +63,24 @@ export function createGround(frustumSize, aspect) {
     const next = Math.floor(succeed / 15) % GROUND_COLORS.length
     if (next === current) return
     current = next
-    const pair = GROUND_COLORS[current]
-    uniforms.topColor.value.setRGB(pair.top[0] / 255, pair.top[1] / 255, pair.top[2] / 255)
-    uniforms.bottomColor.value.setRGB(pair.bottom[0] / 255, pair.bottom[1] / 255, pair.bottom[2] / 255)
+    paint(GROUND_COLORS[current])
   }
 
-  return { obj: root, sync }
+  /**
+   * @param {number} size
+   * @param {number} nextAspect
+   */
+  function resize(size, nextAspect) {
+    mesh.geometry.dispose()
+    mesh.geometry = new THREE.PlaneGeometry(size * nextAspect * 1.2, size * 1.2)
+  }
+
+  return { obj: root, sync, resize, currentColor: () => GROUND_COLORS[current] }
+}
+
+/**
+ * @param {number[]} channels
+ */
+function rgb(channels) {
+  return `rgb(${channels[0]}, ${channels[1]}, ${channels[2]})`
 }

@@ -1,17 +1,17 @@
-import * as THREE from '/node_modules/three/build/three.module.js'
+import * as THREE from 'three'
 import { BLOCK } from '../config/game.js'
-import { lambertMap } from './assets.js'
+import { basicMap, loadTexture } from './assets.js'
 
 const HEAD_R = 0.945
 
 /**
- * 原作默认瓶子：head / middle / bottom 贴图。
+ * 原作默认瓶子：head / middle / bottom 贴图（MeshBasicMaterial）。
  */
 export function createBottle() {
-  const headMaterial = lambertMap('head.png', { transparent: false })
-  const middleMaterial = lambertMap('middle.png', { transparent: false })
-  const middleTopMaterial = lambertMap('head.png', { transparent: false })
-  const bottomMaterial = lambertMap('bottom.png', { transparent: false })
+  const headMaterial = basicMap('head.png', { transparent: false, alphaTest: 0 })
+  const middleMaterial = basicMap('middle.png', { transparent: false, alphaTest: 0 })
+  const middleTopMaterial = basicMap('head.png', { transparent: false, alphaTest: 0 })
+  const bottomMaterial = basicMap('bottom.png', { transparent: false, alphaTest: 0 })
 
   const head = new THREE.Mesh(
     new THREE.SphereGeometry(HEAD_R, 17, 17),
@@ -60,15 +60,8 @@ export function createBottle() {
   obj.position.y = BLOCK.height / 2
 
   const particles = []
-  const whiteMat = new THREE.MeshBasicMaterial({
-    map: headMaterial.map,
-    transparent: true,
-    alphaTest: 0.5,
-    visible: false
-  })
-  void whiteMat
   const particleMat = (path) => new THREE.MeshBasicMaterial({
-    map: lambertMap(path, { transparent: false }).map,
+    map: loadTexture(path),
     transparent: true,
     alphaTest: 0.5
   })
