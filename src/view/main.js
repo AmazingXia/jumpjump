@@ -2,6 +2,8 @@ import { REST_Y } from '../config/game.js'
 import { Match } from '../engine/match.js'
 import { flightSample } from '../engine/physics.js'
 import { decide, name } from '../../gork/index.js'
+import { createAudio } from './audio.js'
+import { recordSession } from './record.js'
 import { createRenderer } from './render.js'
 
 const canvas = document.querySelector('#board')
@@ -15,6 +17,10 @@ const maskNode = document.querySelector('#mask')
 const maskScoreNode = document.querySelector('#mask-score')
 const maskBestNode = document.querySelector('#mask-best')
 const renderer = createRenderer(canvas, { scoreEl: scoreNode })
+const audio = createAudio()
+const query = new URLSearchParams(location.search)
+const recordSeconds = Number(query.get('record') || 0)
+const recordDpr = Number(query.get('dpr') || 3)
 
 const BEST_KEY = 'tiaoyitiao.bestScore'
 
@@ -34,7 +40,8 @@ const view = {
   from: null,
   to: null,
   duration: 0,
-  settle: 0
+  settle: 0,
+  recording: false
 }
 
 bind()
@@ -46,6 +53,7 @@ requestAnimationFrame(frame)
  * @param {{ keepStart?: boolean }} [opts]
  */
 function restart(seed, opts = {}) {
+  audio.stopCharge()
   view.seed = seed
   view.match = new Match(seed)
   view.blocks = []
@@ -56,21 +64,29 @@ function restart(seed, opts = {}) {
   if (!opts.keepStart) {
     view.started = true
     startNode.hidden = true
+    audio.restart()
   } else {
     view.started = false
     startNode.hidden = false
     scoreNode.hidden = true
+    audio.reset()
   }
   syncBlocks(view.match.observe())
   placeBottle(view.match.observe())
 }
 
 function bind() {
-  document.querySelector('#play').addEventListener('click', () => {
+  document.addEventListener('contextmenu', (event) => {
+    event.preventDefault()
+  })
+  document.querySelector('#play').addEventListener('click', async () => {
     view.started = true
     startNode.hidden = true
     scoreNode.hidden = false
     hintNode.hidden = true
+    // 先同步起录（保留用户手势），再解锁音效
+    if (recordSeconds > 0 && !view.recording) beginRecord(recordSeconds)
+    await audio.restart()
   })
   document.querySelector('#home').addEventListener('click', () => {
     restart(view.seed, { keepStart: true })
@@ -85,7 +101,10 @@ function bind() {
   modeNode.addEventListener('click', () => {
     view.auto = !view.auto
     modeNode.textContent = view.auto ? `${name} 自动` : '手动按住'
-    if (view.phase === 'charge' && view.auto) view.phase = 'idle'
+    if (view.phase === 'charge' && view.auto) {
+      audio.stopCharge()
+      view.phase = 'idle'
+    }
   })
   speedNode.addEventListener('click', () => {
     view.speed = view.speed === 1 ? 2 : 1
@@ -96,6 +115,7 @@ function bind() {
     canvas.setPointerCapture(event.pointerId)
     view.charge = 0
     view.phase = 'charge'
+    audio.startCharge()
   })
   canvas.addEventListener('pointerup', () => {
     if (!view.started || view.auto || view.phase !== 'charge') return
@@ -131,6 +151,7 @@ function tick(dt) {
     view.chargeTarget = decide(state).duration
     view.charge = 0
     view.phase = 'charge'
+    audio.startCharge()
   }
   if (view.phase === 'charge') {
     view.charge += dt
@@ -161,6 +182,7 @@ function tick(dt) {
  * @param {number} duration
  */
 function launch(duration) {
+  audio.stopCharge()
   const state = view.match.observe()
   view.duration = duration
   view.from = { x: state.bottle.x, z: state.bottle.z }
@@ -178,6 +200,7 @@ function land() {
   view.bottle.z = state.bottle.z
   view.bottle.y = REST_Y
   view.bottle.squash = 1
+  audio.onLand(result)
   if (result.gained) {
     view.popup = {
       text: `${result.gained > 0 ? '+' : ''}${result.gained}`,
@@ -194,10 +217,52 @@ function land() {
     maskBestNode.textContent = `历史最高分：${best}`
     maskNode.hidden = false
     scoreNode.hidden = true
+    if (view.recording) {
+      // 录制中死亡则自动再开一局，保证录满时长
+      setTimeout(() => restart(view.seed + 1), 600)
+    }
     return
   }
   view.settle = 0
   view.phase = 'settle'
+}
+
+/**
+ * @param {number} seconds
+ */
+async function beginRecord(seconds) {
+  view.recording = true
+  document.querySelector('#tools').hidden = true
+  hintNode.hidden = true
+  const phone = document.querySelector('#phone')
+  const prev = {
+    width: phone.style.width,
+    height: phone.style.height,
+    maxWidth: phone.style.maxWidth,
+    maxHeight: phone.style.maxHeight
+  }
+  // 锁死设计稿尺寸，3x → 1242×2208
+  phone.style.width = '414px'
+  phone.style.height = '736px'
+  phone.style.maxWidth = '414px'
+  phone.style.maxHeight = '736px'
+  const dpr = Number.isFinite(recordDpr) && recordDpr > 0 ? recordDpr : 3
+  renderer.setPixelRatio(dpr)
+  console.log('record.dpr===>', { dpr, width: canvas.width, height: canvas.height })
+  try {
+    const info = await recordSession(canvas, audio, { seconds })
+    console.log('record.info===>', info)
+  } catch (error) {
+    console.log('record.error===>', error)
+  } finally {
+    view.recording = false
+    phone.style.width = prev.width
+    phone.style.height = prev.height
+    phone.style.maxWidth = prev.maxWidth
+    phone.style.maxHeight = prev.maxHeight
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    document.querySelector('#tools').hidden = false
+  }
 }
 
 /**
@@ -227,6 +292,10 @@ function placeBottle(state) {
 function paintHud() {
   const state = view.match.observe()
   metaNode.textContent = `连击 ${state.combo} · 种子 ${view.seed} · 第 ${state.jump + 1} 跳`
+  if (view.recording) {
+    hintNode.hidden = true
+    return
+  }
   // 官方无底部 hint；调试文案默认隐藏，仅手动模式露出
   if (!view.started || view.match.dead || view.auto) {
     hintNode.hidden = true

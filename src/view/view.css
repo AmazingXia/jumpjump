@@ -12,27 +12,44 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: rgb(188, 190, 199);
+  background: #111;
   font-family: "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
   color: #fff;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 主游戏区：手机竖屏 414×736 */
+.phone {
+  position: relative;
+  width: min(100vw, calc(100vh * 414 / 736));
+  height: min(100vh, calc(100vw * 736 / 414));
+  max-width: 414px;
+  max-height: 736px;
+  overflow: hidden;
+  background: rgb(188, 190, 199);
+  container-type: size;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
 
 canvas#board {
   display: block;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   touch-action: none;
 }
 
 .score {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   margin: 0;
   font-family: "JumpNum", "Avenir Next", sans-serif;
-  font-size: 50px;
+  font-size: 12.08cqi; /* 50 / 414 */
   font-weight: 700;
   color: rgba(37, 37, 37, 0.8);
   line-height: 1;
@@ -43,12 +60,13 @@ canvas#board {
 .score[hidden],
 .screen[hidden],
 .meta[hidden],
-.hint[hidden] {
+.hint[hidden],
+.tools[hidden] {
   display: none !important;
 }
 
 .screen {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 5;
   display: flex;
@@ -63,10 +81,8 @@ canvas#board {
 
 .stage {
   position: relative;
-  width: min(100vw, calc(100vh * 414 / 736));
-  height: min(100vh, calc(100vw * 736 / 414));
-  max-width: 414px;
-  max-height: 736px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   container-type: size;
   /* 1cqi ≈ 设计稿 1px（宽 414） */
@@ -84,6 +100,8 @@ canvas#board {
 .stage img {
   display: block;
   max-width: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 /* —— 开局页 —— */

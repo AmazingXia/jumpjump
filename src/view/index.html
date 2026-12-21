@@ -14,70 +14,72 @@
   </script>
 </head>
 <body>
-  <canvas id="board"></canvas>
+  <!-- 主区域固定手机比例 414×736，对齐官方设计稿 -->
+  <div class="phone" id="phone">
+    <canvas id="board"></canvas>
+    <p class="score" id="score" hidden>0</p>
 
-  <p class="score" id="score" hidden>0</p>
-
-  <!-- 开局页：对齐官方 pages2d/start.js -->
-  <div class="screen start" id="start">
-    <div class="stage">
-      <img class="title" src="/res/title.png" alt="跳一跳" width="207" height="52">
-      <button class="play" id="play" type="button" aria-label="开始游戏">
-        <img src="/res/play.png" alt="开始游戏" width="212" height="84">
-      </button>
-      <button class="relay" id="relay" type="button">
-        <span>多人游戏</span>
-        <img src="/res/r_arr.png" alt="" width="7" height="10">
-      </button>
-      <div class="start-dock">
-        <button class="dock-item" id="rank" type="button">
-          <img src="/res/2d/rank.png" alt="" width="74" height="74">
-          <span>排行榜</span>
+    <!-- 开局页：对齐官方 pages2d/start.js -->
+    <div class="screen start" id="start">
+      <div class="stage">
+        <img class="title" src="/res/title.png" alt="跳一跳" width="207" height="52">
+        <button class="play" id="play" type="button" aria-label="开始游戏">
+          <img src="/res/play.png" alt="开始游戏" width="212" height="84">
         </button>
-        <button class="dock-item" id="msg" type="button">
-          <img src="/res/2d/msg.png" alt="" width="74" height="74">
-          <span>消息</span>
+        <button class="relay" id="relay" type="button">
+          <span>多人游戏</span>
+          <img src="/res/r_arr.png" alt="" width="7" height="10">
         </button>
-        <button class="dock-item" id="skin" type="button">
-          <img src="/res/2d/skin.png" alt="" width="74" height="74">
-          <span>皮肤中心</span>
-        </button>
+        <div class="start-dock">
+          <button class="dock-item" id="rank" type="button">
+            <img src="/res/2d/rank.png" alt="" width="74" height="74">
+            <span>排行榜</span>
+          </button>
+          <button class="dock-item" id="msg" type="button">
+            <img src="/res/2d/msg.png" alt="" width="74" height="74">
+            <span>消息</span>
+          </button>
+          <button class="dock-item" id="skin" type="button">
+            <img src="/res/2d/skin.png" alt="" width="74" height="74">
+            <span>皮肤中心</span>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- 结算页：对齐官方 pages2d/gg.js 普通 gg -->
-  <div class="screen over" id="mask" hidden>
-    <div class="stage">
-      <div class="over-score-block">
-        <span class="dash dash-l1"></span>
-        <span class="dash dash-l2"></span>
-        <span class="dash dash-r1"></span>
-        <span class="dash dash-r2"></span>
-        <p class="over-label">本次得分</p>
-        <p class="over-score" id="mask-score">0</p>
-        <img class="share" src="/res/pure_share.png" alt="" width="18" height="24">
-      </div>
-
-      <div class="rank-panel">
-        <img class="rank-bg" src="/res/bl3.png" alt="">
-        <div class="rank-body">
-          <img class="rank-tip" src="/res/auth/rank_tip.png" alt="查看好友排行榜">
-          <img class="rank-refresh" src="/res/auth/refresh.png" alt="刷新">
+    <!-- 结算页：对齐官方 pages2d/gg.js 普通 gg -->
+    <div class="screen over" id="mask" hidden>
+      <div class="stage">
+        <div class="over-score-block">
+          <span class="dash dash-l1"></span>
+          <span class="dash dash-l2"></span>
+          <span class="dash dash-r1"></span>
+          <span class="dash dash-r2"></span>
+          <p class="over-label">本次得分</p>
+          <p class="over-score" id="mask-score">0</p>
+          <img class="share" src="/res/pure_share.png" alt="" width="18" height="24">
         </div>
-        <div class="rank-footer">
-          <span class="rank-note">排行榜 · 每周一凌晨刷新</span>
-          <span class="rank-more">查看全部排行<img src="/res/r_arr.png" alt="" width="7" height="10"></span>
-        </div>
-      </div>
 
-      <button class="home" id="home" type="button" aria-label="返回首页">
-        <img src="/res/2d/new_home.png" alt="返回首页" width="74" height="74">
-      </button>
-      <button class="replay" id="again" type="button" aria-label="再玩一局">
-        <img src="/res/replay.png" alt="再玩一局" width="212" height="84">
-      </button>
-      <p class="over-best" id="mask-best">历史最高分：0</p>
+        <div class="rank-panel">
+          <img class="rank-bg" src="/res/bl3.png" alt="">
+          <div class="rank-body">
+            <img class="rank-tip" src="/res/auth/rank_tip.png" alt="查看好友排行榜">
+            <img class="rank-refresh" src="/res/auth/refresh.png" alt="刷新">
+          </div>
+          <div class="rank-footer">
+            <span class="rank-note">排行榜 · 每周一凌晨刷新</span>
+            <span class="rank-more">查看全部排行<img src="/res/r_arr.png" alt="" width="7" height="10"></span>
+          </div>
+        </div>
+
+        <button class="home" id="home" type="button" aria-label="返回首页">
+          <img src="/res/2d/new_home.png" alt="返回首页" width="74" height="74">
+        </button>
+        <button class="replay" id="again" type="button" aria-label="再玩一局">
+          <img src="/res/replay.png" alt="再玩一局" width="212" height="84">
+        </button>
+        <p class="over-best" id="mask-best">历史最高分：0</p>
+      </div>
     </div>
   </div>
 

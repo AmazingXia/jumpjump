@@ -16,7 +16,7 @@ const FRAME = { x: 3, y: 0, z: -4 }
 export function createRenderer(canvas, hud = {}) {
   const scene = new THREE.Scene()
   const focus = { x: 13, y: 0, z: -4 }
-  let frustumSize = computeFrustum()
+  let frustumSize = computeFrustum(canvas.clientWidth || DESIGN_W, canvas.clientHeight || DESIGN_H)
   let aspect = Math.max(0.01, canvas.clientWidth / Math.max(1, canvas.clientHeight))
   const camera = new THREE.OrthographicCamera(
     -frustumSize * aspect / 2,
@@ -36,7 +36,8 @@ export function createRenderer(canvas, hud = {}) {
     powerPreference: 'high-performance'
   })
   renderer.setClearColor(new THREE.Color(`rgb(${GROUND_COLORS[0].bottom.join(',')})`), 1)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  renderer.setPixelRatio(pixelRatio)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -98,7 +99,7 @@ export function createRenderer(canvas, hud = {}) {
   function resize() {
     const width = Math.max(1, canvas.clientWidth)
     const height = Math.max(1, canvas.clientHeight)
-    const next = computeFrustum()
+    const next = computeFrustum(width, height)
     const nextAspect = width / height
     if (Math.abs(next - frustumSize) > 0.01 || Math.abs(nextAspect - aspect) > 0.001) {
       frustumSize = next
@@ -110,10 +111,20 @@ export function createRenderer(canvas, hud = {}) {
       camera.updateProjectionMatrix()
       ground.resize(frustumSize, aspect)
     }
-    const ratio = Math.min(window.devicePixelRatio || 1, 2)
-    if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
+    if (canvas.width !== Math.floor(width * pixelRatio) || canvas.height !== Math.floor(height * pixelRatio)) {
+      renderer.setPixelRatio(pixelRatio)
       renderer.setSize(width, height, false)
     }
+  }
+
+  /**
+   * 录制时可提到 3，输出约 1242×2208。
+   * @param {number} ratio
+   */
+  function setPixelRatio(ratio) {
+    pixelRatio = Math.max(1, ratio)
+    renderer.setPixelRatio(pixelRatio)
+    resize()
   }
 
   /**
@@ -171,23 +182,20 @@ export function createRenderer(canvas, hud = {}) {
     const maskOpen = !document.querySelector('#mask')?.hidden
     hud.scoreEl.hidden = !visible || maskOpen
     hud.scoreEl.textContent = String(score)
-    const width = canvas.clientWidth
-    const height = canvas.clientHeight
-    const scale = Math.min(width / DESIGN_W, height / DESIGN_H)
-    const ox = (width - DESIGN_W * scale) / 2
-    const oy = (height - DESIGN_H * scale) / 2
-    const x = ox + 36 * scale
-    const y = oy + 64 * scale
-    hud.scoreEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
-    hud.scoreEl.style.fontSize = `${Math.round(50 * scale)}px`
+    // 主区域已是设计稿比例，分数用 cqi；这里只校正位置
+    hud.scoreEl.style.transform = 'translate(8.7cqi, 8.7cqi)'
+    hud.scoreEl.style.fontSize = ''
   }
 
-  return { draw }
+  return { draw, setPixelRatio }
 }
 
-function computeFrustum() {
-  const height = window.innerHeight || DESIGN_H
-  const width = window.innerWidth || DESIGN_W
+/**
+ * 按画布（手机主区域）宽高算正交视锥，对齐设计稿 414×736。
+ * @param {number} [width]
+ * @param {number} [height]
+ */
+function computeFrustum(width = DESIGN_W, height = DESIGN_H) {
   return height / width / DESIGN_H * DESIGN_W * 60
 }
 

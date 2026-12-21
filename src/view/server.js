@@ -23,9 +23,23 @@ const types = {
   '.map': 'application/json'
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${port}`)
   let pathname = decodeURIComponent(url.pathname)
+  if (req.method === 'POST' && pathname === '/__record') {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    const outDir = path.join(root, 'out')
+    fs.mkdirSync(outDir, { recursive: true })
+    const stamp = new Date().toLocaleString('zh-CN', { hour12: false }).replace(/[/: ]/g, '-')
+    const file = path.join(outDir, `tiaoyitiao-${stamp}.webm`)
+    const buf = Buffer.concat(chunks)
+    fs.writeFileSync(file, buf)
+    console.log('record.saved===>', { file, bytes: buf.length })
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ ok: true, file, bytes: buf.length }))
+    return
+  }
   if (pathname === '/') pathname = '/src/view/index.html'
   const file = path.normalize(path.join(root, pathname))
   if (!file.startsWith(root)) {

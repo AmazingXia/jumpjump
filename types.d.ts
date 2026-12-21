@@ -72,3 +72,15 @@ interface StrategyModule {
   decide: (state: Observation) => Decision | Promise<Decision>
   reset?: (seed: number) => void
 }
+
+/** 画面层音效控制，对齐原作 audioManager 触发时机 */
+interface ViewAudio {
+  unlock: () => Promise<void>
+  startCharge: () => void
+  stopCharge: () => void
+  onLand: (result: JumpResult) => void
+  restart: () => Promise<void>
+  reset: () => void
+  /** AudioContext 混音输出，供页内 MediaRecorder 采音 */
+  stream: () => MediaStream | null
+}
